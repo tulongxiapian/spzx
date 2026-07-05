@@ -58,6 +58,13 @@ public interface ICartService {
     Boolean updateCartPrice(Long userId);
 
     /**
+     * 修改购物车商品数量
+     * @param skuId 商品skuId
+     * @param skuNum 商品数量
+     */
+    void updateCartNum(Long skuId, Integer skuNum);
+
+    /**
      * 删除购物车中打钩商品
      * @param userId
      * @return

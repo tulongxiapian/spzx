@@ -92,6 +92,18 @@ public class CartController extends BaseController {
 
 
 
+    @Operation(summary="修改购物车商品数量")
+    @RequiresLogin
+    @GetMapping("updateCartNum/{skuId}/{skuNum}")
+    public AjaxResult updateCartNum(@Parameter(name = "skuId", description = "商品skuId", required = true)
+                                        @PathVariable("skuId") Long skuId,
+                                    @Parameter(name = "skuNum", description = "数量", required = true)
+                                        @PathVariable("skuNum") Integer skuNum) {
+        cartService.updateCartNum(skuId, skuNum);
+        return success();
+    }
+
+
     @Operation(summary="查询用户购物车列表中选中商品列表")
     @InnerAuth
     @GetMapping("/getCartCheckedList/{userId}")

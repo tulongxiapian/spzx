@@ -170,7 +170,7 @@ public class CartServiceImpl implements ICartService {
 
     @Override
     public List<CartInfo> getCartCheckedList(Long userId) {
-        String userKey = getUserKey(SecurityContextHolder.getUserId());
+        String userKey = getUserKey(userId);
         BoundHashOperations<String, String, CartInfo> hashOperations = redisTemplate.boundHashOps(userKey);
         List<CartInfo> cartInfoList = hashOperations.values();
         if (CollectionUtils.isEmpty(cartInfoList)) {
@@ -207,7 +207,7 @@ public class CartServiceImpl implements ICartService {
     @Override
     public Boolean updateCartPrice(Long userId) {
         //只更新下单中商品的购物车最新价格
-        String userKey = getUserKey(SecurityContextHolder.getUserId());
+        String userKey = getUserKey(userId);
         BoundHashOperations<String, String, CartInfo> hashOperations = redisTemplate.boundHashOps(userKey);
         List<CartInfo> cartInfoList = hashOperations.values();
         List<Long> skuIdList = cartInfoList.stream()
@@ -236,7 +236,7 @@ public class CartServiceImpl implements ICartService {
 
     @Override
     public Boolean deleteCartCheckedList(Long userId) {
-        String userKey = getUserKey(SecurityContextHolder.getUserId());
+        String userKey = getUserKey(userId);
         BoundHashOperations<String, String, CartInfo> hashOperations = redisTemplate.boundHashOps(userKey);
         List<CartInfo> cartInfoList = hashOperations.values();
         if(!CollectionUtils.isEmpty(cartInfoList)){
@@ -247,5 +247,22 @@ public class CartServiceImpl implements ICartService {
             }
         }
         return true;
+    }
+
+    @Override
+    public void updateCartNum(Long skuId, Integer skuNum) {
+        String userKey = getUserKey(SecurityContextHolder.getUserId());
+        String hashKey = skuId.toString();
+        BoundHashOperations<String, String, CartInfo> hashOperations = redisTemplate.boundHashOps(userKey);
+        if (hashOperations.hasKey(hashKey)) {
+            int thresholdMin = 1;
+            int thresholdMax = 99;
+            skuNum = skuNum < thresholdMin ? thresholdMin : skuNum;
+            skuNum = skuNum > thresholdMax ? thresholdMax : skuNum;
+            CartInfo cartInfo = hashOperations.get(hashKey);
+            cartInfo.setSkuNum(skuNum);
+            cartInfo.setUpdateTime(new Date());
+            hashOperations.put(hashKey, cartInfo);
+        }
     }
 }

@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: spzx-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yml
+        shared-configs:
+          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+
+# 安全配置
+security:
+  # 验证码
+  captcha:
+    enabled: true
+    type: math
+  # 白名单
+  ignore:
+    whites:
+      - /code
+      - /auth/login
+      - /auth/register
+      - /auth/logout
+      - /file/upload
+      - /**/v3/api-docs
+      - /doc.html
+      - /webjars/**
+
+# 日志配置
+logging:
+  level:
+    org.springframework.cloud.gateway: debug
