@@ -11,8 +11,10 @@ import org.springframework.cloud.gateway.filter.GatewayFilter;
 import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DataBufferUtils;
+import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 
 import java.nio.CharBuffer;
@@ -49,7 +51,7 @@ public class ValidateCodeFilter extends AbstractGatewayFilterFactory<Object> {
             }
 
             try {
-                String rspStr = resolveBodyFromRequest(request);
+                String rspStr = resolveBodyFromRequest(request, exchange);
                 JSONObject obj = JSON.parseObject(rspStr);
                 validateCodeService.checkCaptcha(obj.getString(CODE), obj.getString(UUID));
             } catch (Exception e) {
@@ -59,7 +61,12 @@ public class ValidateCodeFilter extends AbstractGatewayFilterFactory<Object> {
         };
     }
 
-    private String resolveBodyFromRequest(ServerHttpRequest serverHttpRequest) {
+    private String resolveBodyFromRequest(ServerHttpRequest serverHttpRequest, ServerWebExchange exchange) {
+        // 优先从 CacheRequestFilter 缓存的请求体中读取
+        Object cachedBody = exchange.getAttribute(ServerWebExchangeUtils.CACHED_REQUEST_BODY_ATTR);
+        if (cachedBody != null) {
+            return cachedBody.toString();
+        }
         // 获取请求体
         Flux<DataBuffer> body = serverHttpRequest.getBody();
         AtomicReference<String> bodyRef = new AtomicReference<>();

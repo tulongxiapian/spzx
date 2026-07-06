@@ -100,6 +100,9 @@ public class ValidateCodeServiceImpl implements ValidateCodeService {
         String captcha = redisService.getCacheObject(verifyKey);
         redisService.deleteObject(verifyKey);
 
+        if (captcha == null) {
+            throw new CaptchaException("验证码已失效");
+        }
         if (!code.equalsIgnoreCase(captcha)) {
             throw new CaptchaException("验证码错误");
         }
