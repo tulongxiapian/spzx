@@ -39,6 +39,16 @@ public class UserAddressController extends BaseController {
     }
 
     /**
+     * 查询用户地址详细
+     */
+    @Operation(summary = "查询用户地址详细")
+    @RequiresLogin
+    @GetMapping("/{id}")
+    public AjaxResult getInfo(@PathVariable Long id) {
+        return success(userAddressService.getById(id));
+    }
+
+    /**
      * 新增用户地址
      */
     @Operation(summary = "新增用户地址")
